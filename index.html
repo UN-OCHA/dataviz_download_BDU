@@ -160,6 +160,17 @@
       document.querySelector('#noPanel .inpage').style.display = 'block';
       document.querySelector('#noPanel .standalone').style.display = 'none';
     }
+    // Counts a "No" once per visit (time only, no personal data) in the
+    // analytics sheet's "No Illustrator" tab. Same cookie-less call as the form.
+    var counted = false;
+    function countNoIllustrator(){
+      if (counted) return; counted = true;
+      try {
+        fetch(BACKEND, { method:'POST', mode:'no-cors', credentials:'omit',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body: JSON.stringify({ kind:'no-illustrator' }) }).catch(function(){});
+      } catch(e){}
+    }
     // Yes shows the download fields; No shows the web version instead.
     Array.prototype.forEach.call(document.querySelectorAll('input[name="hasai"]'), function(r){
       r.addEventListener('change', function(){
@@ -167,6 +178,7 @@
         document.getElementById('details').style.display = yes ? 'block' : 'none';
         document.getElementById('noPanel').style.display = yes ? 'none' : 'block';
         setErr('');
+        if (!yes) countNoIllustrator();
       });
     });
     document.getElementById('country').addEventListener('change', function(){
