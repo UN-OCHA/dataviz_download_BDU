@@ -22,7 +22,19 @@
     .head h1 { margin: 4px 0 0; font-size: 21px; font-weight: 700; line-height: 1.25; color: #1A3D5C; }
     .body { padding: 22px 28px 28px; }
     .body p.lead { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: #44617A; }
-    .formtitle { margin: 0 0 18px; font-size: 19px; font-weight: 700; color: #1A3D5C; line-height: 1.3; }
+    .formtitle { margin: 0; font-size: 19px; font-weight: 700; color: #1A3D5C; line-height: 1.3; }
+    .formsub { margin: 4px 0 18px; font-size: 14px; color: #44617A; }
+    fieldset.ask { margin: 0; padding: 0; border: 0; }
+    fieldset.ask legend { padding: 0; font-size: 13px; font-weight: 500; margin: 0 0 8px; }
+    .opts { display: flex; gap: 8px; }
+    label.opt {
+      display: flex; align-items: center; gap: 8px; flex: 1; margin: 0; padding: 10px 12px;
+      border: 1px solid #C6D3DF; border-radius: 6px; font-size: 15px; font-weight: 400; cursor: pointer;
+    }
+    label.opt:has(input:checked) { border-color: #009EDB; background: #F2F9FD; }
+    label.opt input { width: auto; margin: 0; accent-color: #009EDB; }
+    .webpanel { margin-top: 18px; padding: 16px; border-radius: 6px; background: #F2F6FA; font-size: 14px; line-height: 1.5; color: #44617A; }
+    .webpanel p { margin: 0 0 14px; }
     label { display: block; font-size: 13px; font-weight: 500; margin: 14px 0 5px; }
     .req { color: #C8102E; font-weight: 700; }
     input, select {
@@ -55,6 +67,21 @@
     <div class="body">
       <div id="formView">
         <h2 class="formtitle">Download the Humanitarian DataViz Tool</h2>
+        <p class="formsub">Plugin for Adobe Illustrator</p>
+        <!-- Asked first so people without Illustrator are sent to the web
+             version before they download a plugin they can't run. -->
+        <fieldset class="ask">
+          <legend>Do you have Adobe Illustrator 2021 or later? <span class="req">*</span></legend>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="hasai" value="yes"> Yes</label>
+            <label class="opt"><input type="radio" name="hasai" value="no"> No</label>
+          </div>
+        </fieldset>
+        <div class="webpanel" id="noPanel" style="display:none;">
+          <p>The plugin works only inside Adobe Illustrator. Without it, use the free web version: the same OCHA charts in your browser, with nothing to install.</p>
+          <a class="dlbtn" href="https://un-ocha.github.io/dataviz_web_BDU/" target="_blank" rel="noopener">Open the web version</a>
+        </div>
+        <div id="details" style="display:none;">
         <label for="name">Full name <span class="req">*</span></label>
         <input id="name" type="text" autocomplete="name" placeholder="Jane Doe">
         <label for="email">Email <span class="req">*</span></label>
@@ -68,8 +95,9 @@
         <label for="city">Duty station &mdash; City <span class="req">*</span></label>
         <input id="city" type="text" autocomplete="address-level2" placeholder="e.g. Geneva">
         <div class="err" id="err"></div>
-        <button id="go" onclick="submitForm()">Download the installation package</button>
+        <button id="go" onclick="submitForm()">Download the Illustrator plugin</button>
         <p class="note">Your name, email and organization are collected by the OCHA Brand and Design Unit solely to understand who is using the tool. They are processed in line with the UN Personal Data Protection and Privacy Principles, kept confidential, and not shared with third parties.<br>Questions or feedback: ochavisual@un.org.</p>
+        </div>
       </div>
       <div class="success" id="successView">
         <div class="check"><svg viewBox="0 0 44 44" width="50" height="50" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#72BF44" d="M22,0A22,22,0,1,0,44,22,22.00047,22.00047,0,0,0,22,0ZM36.1499,16.08984l-15.5,16A2.99433,2.99433,0,0,1,18.5,33h-.02a2.95122,2.95122,0,0,1-2.15991-.93994l-8.5-9a2.99932,2.99932,0,1,1,4.35986-4.12012l6.3501,6.72,13.32007-13.75a2.99834,2.99834,0,0,1,4.2998,4.17993Z"/></svg></div>
@@ -98,12 +126,14 @@
       var country=document.getElementById('country').value;
       if(country==='__other'){ country=document.getElementById('country-other').value.trim(); } else { country=country.trim(); }
       var city=document.getElementById('city').value.trim();
+      var hasAi=document.querySelector('input[name="hasai"]:checked');
+      if(!hasAi || hasAi.value!=='yes'){ setErr('The plugin needs Adobe Illustrator 2021 or later.'); return; }
       if(!name){ setErr('Please enter your name.'); return; }
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ setErr('Please enter a valid email address.'); return; }
       if(!org){ setErr('Please enter your organization.'); return; }
       if(!country){ setErr('Please select or specify your duty station country.'); return; }
       if(!city){ setErr('Please enter your duty station city.'); return; }
-      var btn=document.getElementById('go'); btn.disabled=true; btn.textContent='Preparing your download...';
+      var btn=document.getElementById('go'); btn.disabled=true; btn.textContent='Preparing your download…';
       var done=false;
       function finish(){ if(done) return; done=true; showSuccess(); go(); }
       // Cookie-less so multi-account browsers are treated as anonymous (no /u/N/ routing).
@@ -118,6 +148,15 @@
       // Safety net: never block the download if the request hangs.
       setTimeout(finish, 2500);
     }
+    // Yes shows the download fields; No shows the web version instead.
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="hasai"]'), function(r){
+      r.addEventListener('change', function(){
+        var yes = this.value==='yes';
+        document.getElementById('details').style.display = yes ? 'block' : 'none';
+        document.getElementById('noPanel').style.display = yes ? 'none' : 'block';
+        setErr('');
+      });
+    });
     document.getElementById('country').addEventListener('change', function(){
       var o=document.getElementById('country-other');
       o.style.display = this.value==='__other' ? 'block' : 'none';

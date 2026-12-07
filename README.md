@@ -11,8 +11,10 @@ Frontify's native Embed block.
 
 ## What it does
 
-Visitors enter their **name, email, and organization**, then receive the
-download. This lets the BDU understand who is using the tool and which
+Visitors first answer **“Do you have Adobe Illustrator 2021 or later?”**. “No”
+sends them to the free web version (https://un-ocha.github.io/dataviz_web_BDU/)
+instead of a plugin they can’t run. “Yes” shows the fields (**name, email,
+organization, duty station**), then the download. This lets the BDU understand who is using the tool and which
 organizations it is reaching (the in-app analytics are anonymous; this captures
 identity once, at download).
 
